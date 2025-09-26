@@ -16,8 +16,6 @@
 
 package com.google.android.material.timepicker;
 
-import com.google.android.material.R;
-
 import static android.view.View.GONE;
 import static com.google.android.material.timepicker.TimeFormat.CLOCK_12H;
 import static com.google.android.material.timepicker.TimeFormat.CLOCK_24H;
@@ -25,6 +23,7 @@ import static java.util.Calendar.AM;
 import static java.util.Calendar.HOUR;
 import static java.util.Calendar.MINUTE;
 import static java.util.Calendar.PM;
+import static java.util.Calendar.SECOND;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -44,6 +43,8 @@ import androidx.annotation.NonNull;
 import androidx.core.view.HapticFeedbackConstantsCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
+
+import com.google.android.material.R;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.internal.TextWatcherAdapter;
 import com.google.android.material.internal.ViewUtils;
@@ -52,14 +53,43 @@ import java.util.Locale;
 
 class TimePickerTextInputPresenter implements OnSelectionChange, TimePickerPresenter {
 
+  private static final int SECONDS_MAX_VALUE = 59;
   private static final int MINUTES_MAX_VALUE = 59;
   private static final int HOURS_MAX_VALUE_12H = 12;
   private static final int HOURS_MAX_VALUE_24H = 23;
+  private static final int SECONDS_MAX_LENGTH = 2;
   private static final int MINUTES_MAX_LENGTH = 2;
   private static final int HOURS_MAX_LENGTH = 2;
 
   private final LinearLayout timePickerView;
   private final TimeModel time;
+  private final TextWatcher secondTextWatcher =
+      new TextWatcherAdapter() {
+        @Override
+        public void afterTextChanged(Editable s) {
+          try {
+            if (TextUtils.isEmpty(s)) {
+              time.setSecond(0);
+              clearSecondError();
+              return;
+            }
+            if (s.length() > SECONDS_MAX_LENGTH) {
+              s = s.delete(SECONDS_MAX_LENGTH, s.length()); // lock to 2 digits
+              vibrateAndMaybeBeep(minuteEditText);
+              return;
+            }
+            int minute = Integer.parseInt(s.toString());
+            if (minute > SECONDS_MAX_VALUE) {
+              setSecondError();
+            } else {
+              clearSecondError();
+            }
+            time.setSecond(minute);
+          } catch (NumberFormatException ok) {
+            setSecondError();
+          }
+        }
+      };
   private final TextWatcher minuteTextWatcher =
       new TextWatcherAdapter() {
         @Override
@@ -116,15 +146,20 @@ class TimePickerTextInputPresenter implements OnSelectionChange, TimePickerPrese
           }
         }
       };
+  private final ChipTextInputComboView secondTextInput;
   private final ChipTextInputComboView minuteTextInput;
   private final ChipTextInputComboView hourTextInput;
   private final TimePickerTextInputKeyController controller;
+  private final EditText secondEditText;
   private final EditText minuteEditText;
   private final EditText hourEditText;
+  private final TextView secondLabel;
   private final TextView minuteLabel;
   private final TextView hourLabel;
+  private final String secondText;
   private final String minuteText;
   private final String hourText;
+  private final String secondErrorText;
   private final String minuteErrorText;
   private final String hourErrorText;
   private final String hourError24hText;
@@ -135,10 +170,15 @@ class TimePickerTextInputPresenter implements OnSelectionChange, TimePickerPrese
     this.timePickerView = timePickerView;
     this.time = time;
     Resources res = timePickerView.getResources();
+    secondTextInput = timePickerView.findViewById(R.id.material_second_text_input);
     minuteTextInput = timePickerView.findViewById(R.id.material_minute_text_input);
     hourTextInput = timePickerView.findViewById(R.id.material_hour_text_input);
+    secondLabel = secondTextInput.findViewById(R.id.material_label);
     minuteLabel = minuteTextInput.findViewById(R.id.material_label);
     hourLabel = hourTextInput.findViewById(R.id.material_label);
+
+    secondLabel.setText(res.getString(R.string.material_timepicker_second));
+    secondLabel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
 
     minuteLabel.setText(res.getString(R.string.material_timepicker_minute));
     minuteLabel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -146,12 +186,15 @@ class TimePickerTextInputPresenter implements OnSelectionChange, TimePickerPrese
     hourLabel.setText(res.getString(R.string.material_timepicker_hour));
     hourLabel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
 
+    secondText = res.getString(R.string.material_timepicker_second);
     minuteText = res.getString(R.string.material_timepicker_minute);
     hourText = res.getString(R.string.material_timepicker_hour);
+    secondErrorText = res.getString(R.string.material_timepicker_second_error);
     minuteErrorText = res.getString(R.string.material_timepicker_minute_error);
     hourErrorText = res.getString(R.string.material_timepicker_hour_error);
     hourError24hText = res.getString(R.string.material_timepicker_hour_error_24h);
 
+    secondTextInput.setTag(R.id.selection_type, SECOND);
     minuteTextInput.setTag(R.id.selection_type, MINUTE);
     hourTextInput.setTag(R.id.selection_type, HOUR);
 
@@ -162,6 +205,7 @@ class TimePickerTextInputPresenter implements OnSelectionChange, TimePickerPrese
     OnClickListener onClickListener = v -> onSelectionChanged((int) v.getTag(R.id.selection_type));
     hourTextInput.setOnClickListener(onClickListener);
     minuteTextInput.setOnClickListener(onClickListener);
+    secondTextInput.setOnClickListener(onClickListener);
 
     hourEditText = hourTextInput.getTextInput().getEditText();
     hourEditText.setAccessibilityDelegate(
@@ -171,8 +215,12 @@ class TimePickerTextInputPresenter implements OnSelectionChange, TimePickerPrese
     minuteEditText.setAccessibilityDelegate(
         setTimeUnitAccessibilityLabel(
             timePickerView.getResources(), R.string.material_timepicker_minute));
+    secondEditText = secondTextInput.getTextInput().getEditText();
+    secondEditText.setAccessibilityDelegate(
+        setTimeUnitAccessibilityLabel(
+            timePickerView.getResources(), R.string.material_timepicker_second));
 
-    controller = new TimePickerTextInputKeyController(hourTextInput, minuteTextInput, time);
+    controller = new TimePickerTextInputKeyController(hourTextInput, minuteTextInput, secondTextInput, time);
     hourTextInput.setChipDelegate(
         new ClickActionDelegate(timePickerView.getContext(), R.string.material_hour_selection) {
           @Override
@@ -201,7 +249,17 @@ class TimePickerTextInputPresenter implements OnSelectionChange, TimePickerPrese
                         .getString(R.string.material_minute_suffix, String.valueOf(time.minute)));
           }
         });
-
+    secondTextInput.setChipDelegate(
+        new ClickActionDelegate(timePickerView.getContext(), R.string.material_second_selection) {
+          @Override
+          public void onInitializeAccessibilityNodeInfo(
+              View host, AccessibilityNodeInfoCompat info) {
+            super.onInitializeAccessibilityNodeInfo(host, info);
+            info.setContentDescription(
+                host.getResources()
+                    .getString(R.string.material_second_suffix, String.valueOf(time.second)));
+          }
+        });
     initialize();
   }
 
@@ -226,11 +284,21 @@ class TimePickerTextInputPresenter implements OnSelectionChange, TimePickerPrese
   private void addTextWatchers() {
     hourEditText.addTextChangedListener(hourTextWatcher);
     minuteEditText.addTextChangedListener(minuteTextWatcher);
+    secondEditText.addTextChangedListener(secondTextWatcher);
   }
 
   private void removeTextWatchers() {
     hourEditText.removeTextChangedListener(hourTextWatcher);
     minuteEditText.removeTextChangedListener(minuteTextWatcher);
+    secondEditText.removeTextChangedListener(secondTextWatcher);
+  }
+
+  @SuppressLint("FlaggedApi")
+  private void setSecondError() {
+    secondTextInput.setError(true);
+    secondLabel.setText(secondErrorText);
+    secondLabel.announceForAccessibility(secondLabel.getText());
+    vibrateAndMaybeBeep(secondLabel);
   }
 
   @SuppressLint("FlaggedApi")
@@ -247,6 +315,11 @@ class TimePickerTextInputPresenter implements OnSelectionChange, TimePickerPrese
     hourLabel.setText(time.format == CLOCK_24H ? hourError24hText : hourErrorText);
     hourLabel.announceForAccessibility(hourLabel.getText());
     vibrateAndMaybeBeep(hourLabel);
+  }
+
+  private void clearSecondError() {
+    secondTextInput.setError(false);
+    secondLabel.setText(secondText);
   }
 
   private void clearMinuteError() {
@@ -303,8 +376,10 @@ class TimePickerTextInputPresenter implements OnSelectionChange, TimePickerPrese
   private void setTime(TimeModel time) {
     removeTextWatchers();
     Locale current = timePickerView.getResources().getConfiguration().locale;
+    String secondFormatted = String.format(current, "%02d", time.second);
     String minuteFormatted = String.format(current, "%02d", time.minute);
     String hourFormatted = String.format(current, "%02d", time.getHourForDisplay());
+    secondTextInput.setText(secondFormatted);
     minuteTextInput.setText(minuteFormatted);
     hourTextInput.setText(hourFormatted);
     addTextWatchers();
@@ -342,6 +417,7 @@ class TimePickerTextInputPresenter implements OnSelectionChange, TimePickerPrese
   @Override
   public void onSelectionChanged(int selection) {
     time.selection = selection;
+    secondTextInput.setChecked(selection == SECOND);
     minuteTextInput.setChecked(selection == MINUTE);
     hourTextInput.setChecked(selection == HOUR);
     updateSelection();
@@ -369,11 +445,13 @@ class TimePickerTextInputPresenter implements OnSelectionChange, TimePickerPrese
   }
 
   public void resetChecked() {
+    secondTextInput.setChecked(time.selection == SECOND);
     minuteTextInput.setChecked(time.selection == MINUTE);
     hourTextInput.setChecked(time.selection == HOUR);
   }
 
   public void clearCheck() {
+    secondTextInput.setChecked(false);
     minuteTextInput.setChecked(false);
     hourTextInput.setChecked(false);
   }

@@ -16,8 +16,6 @@
 
 package com.google.android.material.timepicker;
 
-import com.google.android.material.R;
-
 import static androidx.annotation.RestrictTo.Scope.LIBRARY_GROUP;
 import static com.google.android.material.timepicker.TimeFormat.CLOCK_24H;
 
@@ -52,6 +50,7 @@ import androidx.annotation.StringRes;
 import androidx.annotation.StyleRes;
 import androidx.annotation.VisibleForTesting;
 import androidx.core.view.accessibility.AccessibilityEventCompat;
+import com.google.android.material.R;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.resources.MaterialAttributes;
 import com.google.android.material.shape.MaterialShapeDrawable;
@@ -146,6 +145,20 @@ public final class MaterialTimePicker extends DialogFragment implements OnDouble
 
     fragment.setArguments(args);
     return fragment;
+  }
+
+  /** Returns the second in the range [0, 59]. */
+  @IntRange(from = 0, to = 59)
+  public int getSecond() {
+    return time.second;
+  }
+
+  /** Sets the second in the range [0, 59]. */
+  public void setSecond(@IntRange(from = 0, to = 59) int second) {
+    time.setSecond(second);
+    if (activePresenter != null) {
+      activePresenter.invalidate();
+    }
   }
 
   /** Returns the minute in the range [0, 59]. */
@@ -614,6 +627,14 @@ public final class MaterialTimePicker extends DialogFragment implements OnDouble
       return this;
     }
 
+    /** Sets the second with which to start the time picker. */
+    @NonNull
+    @CanIgnoreReturnValue
+    public Builder setSecond(@IntRange(from = 0, to = 59) int second) {
+      time.setSecond(second);
+      return this;
+    }
+
     /**
      * Sets the time format for the time picker.
      *
@@ -625,7 +646,9 @@ public final class MaterialTimePicker extends DialogFragment implements OnDouble
     public Builder setTimeFormat(@TimeFormat int format) {
       int hour = time.hour;
       int minute = time.minute;
+      int second = time.second;
       time = new TimeModel(format);
+      time.setSecond(second);
       time.setMinute(minute);
       time.setHourOfDay(hour);
       return this;
