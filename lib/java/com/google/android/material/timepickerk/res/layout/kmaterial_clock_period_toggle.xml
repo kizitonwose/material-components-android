@@ -28,7 +28,7 @@
   app:selectionRequired="true"
   app:singleSelection="true">
 
-  <Button
+  <com.google.android.material.button.MaterialButton
     android:id="@+id/material_clock_period_am_button"
     style="?attr/materialButtonOutlinedStyle"
     android:layout_width="0dp"
@@ -36,7 +36,7 @@
     android:insetTop="4dp"
     android:insetBottom="4dp"
     android:text="@string/material_timepicker_am" />
-  <Button
+  <com.google.android.material.button.MaterialButton
     android:id="@+id/material_clock_period_pm_button"
     style="?attr/materialButtonOutlinedStyle"
     android:layout_width="0dp"

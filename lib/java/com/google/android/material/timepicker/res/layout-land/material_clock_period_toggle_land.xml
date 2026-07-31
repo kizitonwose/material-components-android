@@ -23,12 +23,13 @@
   android:layout_width="wrap_content"
   android:layout_height="wrap_content"
   android:orientation="horizontal"
+  android:contentDescription="@string/material_clock_toggle_content_description"
   android:visibility="gone"
   app:checkedButton="@id/material_clock_period_am_button"
   app:selectionRequired="true"
   app:singleSelection="true">
 
-  <Button
+  <com.google.android.material.button.MaterialButton
     android:id="@+id/material_clock_period_am_button"
     style="?attr/materialButtonOutlinedStyle"
     android:layout_width="0dp"
@@ -36,7 +37,7 @@
     android:insetTop="4dp"
     android:insetBottom="4dp"
     android:text="@string/material_timepicker_am" />
-  <Button
+  <com.google.android.material.button.MaterialButton
     android:id="@+id/material_clock_period_pm_button"
     style="?attr/materialButtonOutlinedStyle"
     android:layout_width="0dp"
