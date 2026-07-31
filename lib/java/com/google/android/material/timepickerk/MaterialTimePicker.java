@@ -265,7 +265,11 @@ public final class MaterialTimePicker extends DialogFragment implements OnDouble
     if (time == null) {
       time = new TimeModel();
     }
-    int defaultInputMode = time.format == CLOCK_24H ? INPUT_MODE_KEYBOARD : INPUT_MODE_CLOCK;
+    int defaultInputMode =
+        getResources().getBoolean(R.bool.timepicker_force_input_mode_keyboard)
+                || time.format == CLOCK_24H
+            ? INPUT_MODE_KEYBOARD
+            : INPUT_MODE_CLOCK;
     inputMode = bundle.getInt(INPUT_MODE_EXTRA, defaultInputMode);
     titleResId = bundle.getInt(TITLE_RES_EXTRA, 0);
     titleText = bundle.getCharSequence(TITLE_TEXT_EXTRA);
@@ -302,6 +306,14 @@ public final class MaterialTimePicker extends DialogFragment implements OnDouble
         new OnClickListener() {
           @Override
           public void onClick(View v) {
+            if (activePresenter instanceof TimePickerTextInputPresenter) {
+              TimePickerTextInputPresenter presenter = (TimePickerTextInputPresenter) activePresenter;
+              if (presenter.hasError()) {
+                presenter.vibrateAndMaybeBeep(root);
+                presenter.accessibilityFocusOnError();
+                return;
+              }
+            }
             for (OnClickListener listener : positiveButtonListeners) {
               listener.onClick(v);
             }
@@ -446,6 +458,7 @@ public final class MaterialTimePicker extends DialogFragment implements OnDouble
       timePickerTextInputPresenter = new TimePickerTextInputPresenter(textInputView, time);
     }
 
+    timePickerTextInputPresenter.clearError();
     timePickerTextInputPresenter.clearCheck();
 
     return timePickerTextInputPresenter;

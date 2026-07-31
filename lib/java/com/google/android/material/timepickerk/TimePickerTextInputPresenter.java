@@ -75,16 +75,16 @@ class TimePickerTextInputPresenter implements OnSelectionChange, TimePickerPrese
             }
             if (s.length() > SECONDS_MAX_LENGTH) {
               s = s.delete(SECONDS_MAX_LENGTH, s.length()); // lock to 2 digits
-              vibrateAndMaybeBeep(minuteEditText);
+              vibrateAndMaybeBeep(secondEditText);
               return;
             }
-            int minute = Integer.parseInt(s.toString());
-            if (minute > SECONDS_MAX_VALUE) {
+            int second = Integer.parseInt(s.toString());
+            if (second > SECONDS_MAX_VALUE) {
               setSecondError();
             } else {
               clearSecondError();
             }
-            time.setSecond(minute);
+            time.setSecond(second);
           } catch (NumberFormatException ok) {
             setSecondError();
           }
@@ -333,12 +333,13 @@ class TimePickerTextInputPresenter implements OnSelectionChange, TimePickerPrese
   }
 
   boolean hasError() {
-    return minuteTextInput.hasError() || hourTextInput.hasError();
+    return minuteTextInput.hasError() || hourTextInput.hasError() || secondTextInput.hasError();
   }
 
   void clearError() {
     clearMinuteError();
     clearHourError();
+    clearSecondError();
   }
 
   void vibrateAndMaybeBeep(@NonNull View view) {
@@ -353,6 +354,8 @@ class TimePickerTextInputPresenter implements OnSelectionChange, TimePickerPrese
       requestAccessibilityFocusAndAnnounce(hourTextInput, hourLabel);
     } else if (minuteTextInput.hasError()) {
       requestAccessibilityFocusAndAnnounce(minuteTextInput, minuteLabel);
+    } else if (secondTextInput.hasError()) {
+      requestAccessibilityFocusAndAnnounce(secondTextInput, secondLabel);
     }
   }
 

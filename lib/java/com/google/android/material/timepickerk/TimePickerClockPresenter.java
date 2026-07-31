@@ -117,7 +117,7 @@ class TimePickerClockPresenter
 
   @Override
   public void onRotate(float rotation, boolean animating) {
-    if (broadcasting) {
+    if (broadcasting || animating) {
       return;
     }
 
@@ -148,11 +148,8 @@ class TimePickerClockPresenter
       hourRotation = getHourRotation();
     }
 
-    // Do not update the display during an animation
-    if (!animating) {
-      updateTime();
-      performHapticFeedback(prevHour, prevMinute, prevSecond);
-    }
+    updateTime();
+    performHapticFeedback(prevHour, prevMinute, prevSecond);
   }
 
   private void performHapticFeedback(int prevHour, int prevMinute, int prevSecond) {
@@ -281,6 +278,7 @@ class TimePickerClockPresenter
   /** Update values with the correct number format */
   private void updateValues() {
     updateValues(HOUR_CLOCK_VALUES, TimeModel.NUMBER_FORMAT);
+    updateValues(HOUR_CLOCK_24_VALUES, TimeModel.NUMBER_FORMAT);
     updateValues(MINUTE_CLOCK_VALUES, TimeModel.ZERO_LEADING_NUMBER_FORMAT);
   }
 
