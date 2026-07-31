@@ -256,7 +256,9 @@ class TimePickerTextInputPresenter implements OnSelectionChange, TimePickerPrese
               View host, AccessibilityNodeInfoCompat info) {
             super.onInitializeAccessibilityNodeInfo(host, info);
             info.setContentDescription(
-                host.getResources()
+                res.getString(R.string.material_timepicker_second)
+                    + " " // Adds a pause between the second label and the second value.
+                    + host.getResources()
                     .getString(R.string.material_second_suffix, String.valueOf(time.second)));
           }
         });
