@@ -48,7 +48,6 @@ class TimePickerTextInputKeyController implements OnEditorActionListener, OnKeyL
   private final TimeModel time;
 
   private boolean keyListenerRunning = false;
-  private boolean isSecondEnabled = true;
 
   TimePickerTextInputKeyController(
       ChipTextInputComboView hourLayoutComboView,
@@ -71,13 +70,11 @@ class TimePickerTextInputKeyController implements OnEditorActionListener, OnKeyL
     EditText secondEditText = secondLayout.getEditText();
 
     hourEditText.setImeOptions(IME_ACTION_NEXT | IME_FLAG_NO_EXTRACT_UI);
-    minuteEditText.setImeOptions((isSecondEnabled ? IME_ACTION_NEXT : IME_ACTION_DONE) | IME_FLAG_NO_EXTRACT_UI);
+    minuteEditText.setImeOptions(IME_ACTION_NEXT | IME_FLAG_NO_EXTRACT_UI);
     secondEditText.setImeOptions(IME_ACTION_DONE | IME_FLAG_NO_EXTRACT_UI);
 
     hourEditText.setOnEditorActionListener(this);
-    if (isSecondEnabled) {
-      minuteEditText.setOnEditorActionListener(this);
-    }
+    minuteEditText.setOnEditorActionListener(this);
     hourEditText.setOnKeyListener(this);
     minuteEditText.setOnKeyListener(this);
     secondEditText.setOnKeyListener(this);
@@ -99,9 +96,7 @@ class TimePickerTextInputKeyController implements OnEditorActionListener, OnKeyL
           moveSelection(MINUTE);
           break;
         case MINUTE:
-          if (isSecondEnabled) {
-            moveSelection(SECOND);
-          }
+          moveSelection(SECOND);
           break;
       }
     }
@@ -152,8 +147,7 @@ class TimePickerTextInputKeyController implements OnEditorActionListener, OnKeyL
 
     // Auto-switch focus when 2 numbers are successfully entered
     boolean switchFocusToSeconds =
-        isSecondEnabled
-            && keyCode >= KeyEvent.KEYCODE_0
+        keyCode >= KeyEvent.KEYCODE_0
             && keyCode <= KeyEvent.KEYCODE_9
             && event.getAction() == KeyEvent.ACTION_UP
             && editText.getSelectionStart() == 2
