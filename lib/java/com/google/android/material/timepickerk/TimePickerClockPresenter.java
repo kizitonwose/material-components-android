@@ -17,7 +17,6 @@
 package com.google.android.material.timepickerk;
 
 import static android.view.HapticFeedbackConstants.CLOCK_TICK;
-import static android.view.HapticFeedbackConstants.VIRTUAL_KEY;
 import static android.view.View.GONE;
 import static androidx.core.content.ContextCompat.getSystemService;
 import static com.google.android.material.timepickerk.RadialViewGroup.LEVEL_1;
@@ -28,8 +27,6 @@ import static java.util.Calendar.HOUR;
 import static java.util.Calendar.MINUTE;
 import static java.util.Calendar.SECOND;
 
-import android.os.Build.VERSION;
-import android.os.Build.VERSION_CODES;
 import android.view.View;
 import android.view.accessibility.AccessibilityManager;
 
@@ -153,8 +150,7 @@ class TimePickerClockPresenter
 
   private void performHapticFeedback(int prevHour, int prevMinute, int prevSecond) {
     if (time.second != prevSecond || time.minute != prevMinute || time.hour != prevHour) {
-      int feedbackKey = VERSION.SDK_INT >= VERSION_CODES.LOLLIPOP ? CLOCK_TICK : VIRTUAL_KEY;
-      timePickerView.performHapticFeedback(feedbackKey);
+      timePickerView.performHapticFeedback(CLOCK_TICK);
     }
   }
 

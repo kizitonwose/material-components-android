@@ -42,13 +42,10 @@ class TimeModel implements Parcelable {
   public static final String ZERO_LEADING_NUMBER_FORMAT = "%02d";
   public static final String NUMBER_FORMAT = "%d";
 
-  private final MaxInputValidator minuteInputValidator;
-  private final MaxInputValidator hourInputValidator;
-
   @TimeFormat final int format;
 
   int hour;
-  int minute; // TODO SecTime fine usages and check that it matches with secons
+  int minute;
   int second;
 
   @ActiveSelection int selection;
@@ -69,8 +66,6 @@ class TimeModel implements Parcelable {
     this.selection = selection;
     this.format = format;
     period = getPeriod(hour);
-    minuteInputValidator = new MaxInputValidator(59);
-    hourInputValidator = new MaxInputValidator(format == CLOCK_24H ? 23 : 12);
   }
 
   protected TimeModel(Parcel in) {
@@ -125,14 +120,6 @@ class TimeModel implements Parcelable {
   @StringRes
   public int getHourContentDescriptionResId() {
     return format == CLOCK_24H ? R.string.material_hour_24h_suffix : R.string.material_hour_suffix;
-  }
-
-  public MaxInputValidator getMinuteInputValidator() {
-    return minuteInputValidator;
-  }
-
-  public MaxInputValidator getHourInputValidator() {
-    return hourInputValidator;
   }
 
   @Override

@@ -37,7 +37,7 @@ interface TimePickerControls {
   @interface ClockPeriod {}
 
   /** Types of active selection for time picker */
-  @IntDef({Calendar.MINUTE, Calendar.HOUR})
+  @IntDef({Calendar.HOUR, Calendar.MINUTE, Calendar.SECOND})
   @Retention(RetentionPolicy.SOURCE)
   @interface ActiveSelection {}
 
