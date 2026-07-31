@@ -134,6 +134,23 @@ class ClockHandView extends View {
     scaledTouchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
     ViewCompat.setImportantForAccessibility(this, ViewCompat.IMPORTANT_FOR_ACCESSIBILITY_NO);
     a.recycle();
+
+    initRotationAnimator();
+  }
+
+  private void initRotationAnimator() {
+    rotationAnimator.addUpdateListener(
+        animation -> {
+          float animatedValue = (float) animation.getAnimatedValue();
+          setHandRotationInternal(animatedValue, true);
+        });
+
+    rotationAnimator.addListener(new AnimatorListenerAdapter() {
+      @Override
+      public void onAnimationCancel(Animator animation) {
+        animation.end();
+      }
+    });
   }
 
   @Override
@@ -150,9 +167,7 @@ class ClockHandView extends View {
   }
 
   public void setHandRotation(@FloatRange(from = 0f, to = 360f) float degrees, boolean animate) {
-    if (rotationAnimator != null) {
-      rotationAnimator.cancel();
-    }
+    rotationAnimator.cancel();
 
     if (!animate) {
       setHandRotationInternal(degrees, false);
@@ -163,19 +178,6 @@ class ClockHandView extends View {
     rotationAnimator.setFloatValues(animationValues.first, animationValues.second);
     rotationAnimator.setDuration(animationDuration);
     rotationAnimator.setInterpolator(animationInterpolator);
-    rotationAnimator.addUpdateListener(
-        animation -> {
-          float animatedValue = (float) animation.getAnimatedValue();
-          setHandRotationInternal(animatedValue, true);
-        });
-
-    rotationAnimator.addListener(new AnimatorListenerAdapter() {
-      @Override
-      public void onAnimationCancel(Animator animation) {
-        animation.end();
-      }
-    });
-
     rotationAnimator.start();
   }
 

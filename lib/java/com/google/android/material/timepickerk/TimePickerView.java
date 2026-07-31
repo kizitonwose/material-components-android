@@ -128,6 +128,18 @@ class TimePickerView extends ConstraintLayout implements TimePickerControls {
     hourView = findViewById(R.id.material_hour_tv);
     clockHandView = findViewById(R.id.material_clock_hand);
 
+    clockFace.setOnEnterKeyPressedListener(
+        () -> {
+          if (onSelectionChangeListener == null) {
+            return;
+          }
+          if (hourView.isChecked()) {
+            onSelectionChangeListener.onSelectionChanged(MINUTE);
+          } else if (minuteView.isChecked()) {
+            onSelectionChangeListener.onSelectionChanged(SECOND);
+          }
+        });
+
     setupDoubleTap();
 
     setUpDisplay();

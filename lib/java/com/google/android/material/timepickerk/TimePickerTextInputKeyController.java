@@ -97,8 +97,12 @@ class TimePickerTextInputKeyController implements OnEditorActionListener, OnKeyL
       switch (time.selection) {
         case HOUR:
           moveSelection(MINUTE);
+          break;
         case MINUTE:
-          if (isSecondEnabled) moveSelection(SECOND);
+          if (isSecondEnabled) {
+            moveSelection(SECOND);
+          }
+          break;
       }
     }
 
@@ -152,7 +156,8 @@ class TimePickerTextInputKeyController implements OnEditorActionListener, OnKeyL
             && event.getAction() == KeyEvent.ACTION_UP
             && editText.getSelectionStart() == 2
             && !TextUtils.isEmpty(editText.getText())
-            && editText.getText().length() == 2;
+            && editText.getText().length() == 2
+            && !minuteLayoutComboView.hasError();
 
     if (switchFocusToHour) {
       moveSelection(HOUR);
@@ -179,7 +184,8 @@ class TimePickerTextInputKeyController implements OnEditorActionListener, OnKeyL
             && keyCode <= KeyEvent.KEYCODE_9
             && event.getAction() == KeyEvent.ACTION_UP
             && editText.getSelectionStart() == 2
-            && text.length() == 2;
+            && text.length() == 2
+            && !hourLayoutComboView.hasError();
     if (switchFocus) {
       moveSelection(MINUTE);
       return true;
